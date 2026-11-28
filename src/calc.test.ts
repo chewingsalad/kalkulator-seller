@@ -72,6 +72,35 @@ describe('mode Hitung Balik', () => {
   });
 });
 
+describe('ROI & ROAS', () => {
+  const iklan = (v: number): Fee => ({ id: 'acos', label: 'acos', kind: 'percent', value: v, cap: null, ads: true });
+
+  it('menghitung ROI, ROAS aktual, ROAS BEP & batas iklan', () => {
+    // Shopee default: admin 10% + proses Rp1.250, iklan 10%
+    const fees = [pct('admin', 10), fix('proses', 1250), iklan(10)];
+    const r = ok(calculate({ mode: 'balik', hpp: 50000, hargaJual: 75000, diskonPct: 0, fees }));
+    expect(r.biayaIklan).toBe(7500);
+    expect(r.roas).toBeCloseTo(10);
+    expect(r.untung).toBe(75000 - 7500 - 1250 - 7500 - 50000); // 8.750
+    expect(r.untungSebelumIklan).toBe(16250);
+    expect(r.maxIklan).toBe(16250);
+    expect(r.roasBep).toBeCloseTo(75000 / 16250);
+    expect(r.roiPct).toBeCloseTo((8750 / (50000 + 16250)) * 100);
+  });
+
+  it('tanpa iklan: ROAS null, ROAS BEP tetap dihitung', () => {
+    const r = ok(calculate({ mode: 'balik', hpp: 50000, hargaJual: 75000, diskonPct: 0, fees: [pct('admin', 10), iklan(0)] }));
+    expect(r.roas).toBeNull();
+    expect(r.roasBep).toBeCloseTo(75000 / 17500);
+  });
+
+  it('kalau tanpa iklan pun rugi: ROAS BEP null & batas iklan 0', () => {
+    const r = ok(calculate({ mode: 'balik', hpp: 50000, hargaJual: 50000, diskonPct: 0, fees: [pct('admin', 10), iklan(5)] }));
+    expect(r.roasBep).toBeNull();
+    expect(r.maxIklan).toBe(0);
+  });
+});
+
 describe('validasi input', () => {
   it.each([
     [{ diskonPct: 100 }],

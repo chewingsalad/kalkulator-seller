@@ -7,6 +7,8 @@ export interface Fee {
   kind: FeeKind;
   value: number;
   cap: number | null;
+  /** Tandai biaya iklan (untuk ROAS). */
+  ads?: boolean;
 }
 
 export type ProfitBasis = 'jual' | 'hpp';
@@ -50,6 +52,18 @@ export interface CalcOk {
   marginPct: number;
   /** Untung terhadap HPP (%). */
   markupPct: number;
+  /** ROI: untung ÷ total uang keluar (HPP + semua potongan), dalam %. */
+  roiPct: number;
+  /** Biaya iklan per item (Rp). */
+  biayaIklan: number;
+  /** Harga final ÷ biaya iklan. null kalau tidak pakai iklan. */
+  roas: number | null;
+  /** Untung sebelum dipotong iklan (Rp). */
+  untungSebelumIklan: number;
+  /** ROAS minimum supaya tidak rugi. null kalau tanpa iklan pun sudah rugi. */
+  roasBep: number | null;
+  /** Biaya iklan maksimum per item sebelum rugi (Rp, min 0). */
+  maxIklan: number;
 }
 export interface CalcErr {
   ok: false;
@@ -168,6 +182,10 @@ export function calculate(input: CalcInput): CalcResult {
   const deductions = deductionsFor(hargaFinal, input.fees);
   const totalPotongan = deductions.reduce((s, x) => s + x.amount, 0);
   const untung = hargaFinal - totalPotongan - input.hpp;
+  const adIds = new Set(input.fees.filter((f) => f.ads).map((f) => f.id));
+  const biayaIklan = deductions.filter((x) => adIds.has(x.id)).reduce((s, x) => s + x.amount, 0);
+  const untungSebelumIklan = untung + biayaIklan;
+  const totalKeluar = input.hpp + totalPotongan;
 
   return {
     ok: true,
@@ -180,5 +198,11 @@ export function calculate(input: CalcInput): CalcResult {
     untung,
     marginPct: hargaFinal > 0 ? (untung / hargaFinal) * 100 : 0,
     markupPct: input.hpp > 0 ? (untung / input.hpp) * 100 : 0,
+    roiPct: totalKeluar > 0 ? (untung / totalKeluar) * 100 : 0,
+    biayaIklan,
+    roas: biayaIklan > 0 ? hargaFinal / biayaIklan : null,
+    untungSebelumIklan,
+    roasBep: untungSebelumIklan > 0 ? hargaFinal / untungSebelumIklan : null,
+    maxIklan: Math.max(0, untungSebelumIklan),
   };
 }

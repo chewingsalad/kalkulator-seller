@@ -11,6 +11,8 @@ export interface FeeDef {
   cap?: number;
   /** Biaya program / opsional — ditampilkan di kartu terpisah. */
   optional?: boolean;
+  /** Biaya iklan — dipakai untuk menghitung ROAS. */
+  ads?: boolean;
   hint?: string;
 }
 

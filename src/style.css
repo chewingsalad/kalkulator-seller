@@ -206,6 +206,16 @@ details .fee-grid { padding: 0 22px 22px; }
 .mini-sub.up { color: var(--up); }
 .mini-sub.down { color: var(--down); }
 
+/* ── iklan & ROI ── */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.metric { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 18px; background: var(--field); min-width: 0; }
+.metric-label { font-size: 12.5px; font-weight: 700; color: #4b5059; }
+.metric-value { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.metric-value.up { color: var(--up); }
+.metric-value.down { color: var(--down); }
+.metric-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.35; }
+.metrics-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
+
 /* ── list rincian ── */
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .list li { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 18px; background: var(--field); }

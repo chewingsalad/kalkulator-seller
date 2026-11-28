@@ -8,7 +8,7 @@ import type { FeeDef, Platform } from './types';
 
 const umum = (prefix: string): FeeDef[] => [
   { id: `${prefix}-affiliate`, label: 'Komisi Affiliator', kind: 'percent', value: 0, optional: true },
-  { id: `${prefix}-acos`, label: 'ACOS / Biaya Iklan', kind: 'percent', value: 0, optional: true },
+  { id: `${prefix}-acos`, label: 'ACOS / Biaya Iklan', kind: 'percent', value: 0, optional: true, ads: true, hint: 'ACOS 10% = ROAS 10×' },
   { id: `${prefix}-ops`, label: 'Biaya Operasional', kind: 'fixed', value: 0, optional: true, hint: 'Packing, gaji, dll per item' },
 ];
 

@@ -62,7 +62,7 @@ const app = document.getElementById('app')!;
 function feesFor(id: PlatformId): Fee[] {
   return getPlatform(id).fees.map((f) => {
     const s = state.fees[id][f.id] ?? { value: f.value, cap: f.cap ?? null };
-    return { id: f.id, label: f.label, kind: f.kind, value: s.value, cap: f.cap !== undefined ? s.cap : null };
+    return { id: f.id, label: f.label, kind: f.kind, value: s.value, cap: f.cap !== undefined ? s.cap : null, ads: f.ads };
   });
 }
 
@@ -398,7 +398,36 @@ function renderResult(r: CalcResult): void {
     ),
   );
 
-  resultEl.replaceChildren(hero, duo, rincian, compareCard());
+  const x = (n: number) => `${formatInput(Math.round(n * 100) / 100, 'pct')}×`;
+  const adsFee = p.fees.find((f) => f.ads);
+  const iklan = h(
+    'section',
+    { class: 'card' },
+    h('div', { class: 'card-head' }, h('h2', {}, 'Iklan & ROI'), h('span', { class: 'chip' }, 'per item')),
+    h(
+      'div',
+      { class: 'metrics' },
+      metric('ROI', formatPct(r.roiPct), 'untung ÷ total uang keluar', r.roiPct < 0 ? 'down' : 'up'),
+      metric(
+        'ROAS aktual',
+        r.roas === null ? '—' : x(r.roas),
+        r.roas === null ? 'isi ACOS untuk menghitung' : `biaya iklan ${formatRp(r.biayaIklan)}`,
+        r.roas === null ? '' : r.roasBep !== null && r.roas >= r.roasBep ? 'up' : 'down',
+      ),
+      metric(
+        'ROAS balik modal',
+        r.roasBep === null ? 'Tidak tercapai' : x(r.roasBep),
+        r.roasBep === null ? 'tanpa iklan pun sudah rugi' : 'ROAS di bawah ini = rugi',
+        r.roasBep === null ? 'down' : '',
+      ),
+      metric('Batas biaya iklan', formatRp(r.maxIklan), 'maks per pesanan sebelum rugi', ''),
+    ),
+    adsFee && r.roas === null
+      ? h('p', { class: 'metrics-note' }, 'Isi “ACOS / Biaya Iklan” di bagian Program & biaya opsional untuk melihat ROAS aktual.')
+      : null,
+  );
+
+  resultEl.replaceChildren(hero, duo, iklan, rincian, compareCard());
 
   mobileInfo.replaceChildren(
     h(
@@ -408,6 +437,16 @@ function renderResult(r: CalcResult): void {
       h('span', { class: 'mb-value' }, harga ? formatRp(r.hargaJual) : formatRp(r.untung)),
     ),
     pctBadge(r.marginPct, '', rugi ? 'down' : 'lime'),
+  );
+}
+
+function metric(label: string, value: string, sub: string, tone: '' | 'up' | 'down'): HTMLElement {
+  return h(
+    'div',
+    { class: 'metric' },
+    h('span', { class: 'metric-label' }, label),
+    h('span', { class: `metric-value ${tone}` }, value),
+    h('span', { class: 'metric-sub' }, sub),
   );
 }
 

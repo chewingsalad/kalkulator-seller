@@ -1,0 +1,22 @@
+# dependensi & hasil build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# rahasia & konfigurasi lokal (jangan pernah di-commit)
+.env
+.env.*
+!.env.example
+
+# log & file sistem
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
